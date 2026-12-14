@@ -1,0 +1,144 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เมืองนักทดลองตวงน้ำมหาสนุก</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font:18px/1.6 Sarabun,sans-serif;background:linear-gradient(#bfe9ff,#fff6d6) fixed;color:#173a63}
+header{background:#1769c2;color:#fff;padding:8px 14px}nav{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#fff}
+button,select,input{font:inherit;border-radius:14px;border:2px solid #9ccdf5;padding:8px 14px;min-height:48px;background:#fff;color:inherit}
+button{cursor:pointer;font-weight:700;box-shadow:0 4px #9ccdf5;white-space:nowrap}button:active{transform:translateY(3px);box-shadow:none}button.on{background:#ffd23f}
+input{width:130px}main{max-width:900px;margin:auto;padding:14px}
+.c{background:#fff;border-radius:24px;padding:16px;margin-bottom:16px;box-shadow:0 8px 20px #1769c226}
+.r{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;text-align:center;margin:8px 0}
+h1,h2,h3{line-height:1.35;margin:4px 0 10px}.big{font-size:56px}.msg{font-weight:800;text-align:center;min-height:30px;color:#c2410c}
+.w{transform-box:fill-box;transform-origin:bottom;transition:transform .6s}svg{max-width:100%}progress{width:160px}
+.home header,.home nav{display:none}.home main{max-width:none;padding:0}
+.hero{height:100vh;height:100dvh;min-height:560px;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#5ec8ff,#d9f4ff)}
+.hero h1{font-size:clamp(34px,7vw,64px);font-weight:800;color:#fff;text-shadow:0 4px #1769c2,0 8px 18px #0005;text-align:center;margin:16px 8px 0}
+.hero p{text-align:center;margin:8px;font-weight:700}.hero svg{flex:1;min-height:0;width:100%;overflow:visible}
+.hero .r{position:relative;background:#5fbf4a;margin:0;padding:10px 8px 18px}.hero button{font-size:20px;border:3px solid #fff;border-radius:30px;background:#ffd23f}
+.tip{background:#fff3b0;border-radius:18px;padding:10px 16px;font-weight:700;font-size:21px;text-align:center}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;text-align:center}.g>div{background:#eaf7ff;border-radius:20px;padding:10px}
+</style></head><body>
+<header><b>🧪 เมืองนักทดลองตวงน้ำ</b> <span id="st"></span></header><nav id="nav"></nav><main id="m"></main>
+<script>
+const $=s=>document.querySelector(s),M=$('#m'),n=x=>x.toLocaleString('en-US'),R=a=>a[Math.random()*a.length|0];
+const F=v=>v<1000?n(v)+' มล.':n(v/1000|0)+' ลิตร'+(v%1000?' '+v%1000+' มล.':'');
+let stars=0,seen=new Set,page=0;
+const names=['หน้าแรก','ปริมาตรและความจุ','เครื่องตวงและหน่วย','การอ่านค่า','การคาดคะเน','เปลี่ยนหน่วย','เปรียบเทียบ','คำนวณ','โจทย์ปัญหา','ห้องทดลอง','เกม','แบบทดสอบ'];
+function stat(){$('#st').innerHTML=`⭐ ${stars} <progress max="11" value="${seen.size}"></progress> เรียนแล้ว ${seen.size}/11`}
+function star(){stars++;stat()}
+function cyl(v,max,id='',w=170){let t='';for(let i=1;i<=20;i++){let y=270-i*12.5,big=i%2==0;t+=`<path d="M45 ${y}h${big?30:16}" stroke="#173a63"/>`+(big?`<text x="125" y="${y+4}" font-size="12">${n(max*i/20)}</text>`:'')}
+return `<svg viewBox="0 0 170 290" width="${w}"><rect class="w" id="${id}" x="45" y="20" width="75" height="250" fill="#38bdf8" style="transform:scaleY(${v/max})"/><path d="M45 8V270H120V8" fill="none" stroke="#1769c2" stroke-width="4"/>${t}<text x="125" y="12" font-size="12">มล.</text></svg>`}
+const set=(id,v,max)=>$('#'+id).style.transform=`scaleY(${v/max})`;
+const card=(h,b)=>`<div class="c"><h2>${h}</h2>${b}</div>`,say=(id,t)=>$('#'+id).textContent=t;
+const btns=(a,f)=>a.map((x,i)=>`<button onclick="${f}(${i})">${x}</button>`).join('');
+function go(i){page=i;document.body.className=i?'':'home';if(i)seen.add(i);$('#nav').innerHTML=names.map((x,j)=>`<button class="${i==j?'on':''}" onclick="go(${j})">${x}</button>`).join('');M.innerHTML='';P[i]();stat();scrollTo(0,0)}
+const add=h=>M.insertAdjacentHTML('beforeend',h);
+
+/* บทที่ 1 */
+const cups=[['🥛 แก้ว',250,125],['🍼 ขวด',600,600],['🫗 เหยือก',1000,400],['🪣 ถัง',10000,6000]];
+function fill(i,full){let c=cups[i],v=full?c[1]:c[2];set('k'+i,v,c[1]);say('t'+i,`ปริมาตร ${F(v)} / ความจุ ${F(c[1])}`)}
+/* บทที่ 2 */
+const tools=['ช้อนตวง','ถ้วยตวง','กระบอกตวง 100 มล.','เหยือกตวง 1 ลิตร','เหยือกตวง 2 ลิตร'];
+const sit=[[15,0,'ช้อนตวงใช้ตวงของเหลวปริมาณน้อย'],[50,2,'กระบอกตวงมีสเกลละเอียด'],[250,1,'ถ้วยตวงขนาด 250 มล. ตวงครั้งเดียวได้พอดี'],[1000,3,'เหยือก 1 ลิตร ตวงครั้งเดียว'],[2000,4,'เหยือก 2 ลิตร ตวงครั้งเดียว']];let s=0;
+function sitShow(){say('sq',`ต้องการตวงน้ำ ${F(sit[s][0])} ควรใช้อะไร`);say('sm','')}
+function pick(i){let q=sit[s];if(i==q[1]){say('sm','✅ ถูกต้อง 🫗💧 '+q[2]);star()}else say('sm','ลองใหม่ เลือกขนาดที่พอดีกับปริมาณน้ำ')}
+/* ห้องทดลอง */
+let v=300,ans=null;
+function lab(){return card('🔬 ห้องทดลองอ่านค่ากระบอกตวง',`<div class="r">${cyl(v,1000,'lw',220)}<div><h3 id="lv">${F(v)}</h3><button onclick="water(v-50)">➖ ลด 50</button> <button onclick="water(v+50)">➕ เพิ่ม 50</button><br><input type="range" id="sl" min="0" max="1000" step="50" value="${v}" oninput="water(+this.value)" style="width:240px"><p id="lq"></p><div class="r">${btns(['ตอนนี้มีเท่าไร','เติม 200','เทออก 150'],'ask')}</div><input id="la" type="number" placeholder="มล."> <button onclick="labChk()">ตรวจ</button><div class="msg" id="lm"></div></div></div>`)}
+function water(x){v=Math.max(0,Math.min(1000,x));ans=null;set('lw',v,1000);$('#sl').value=v;say('lv',F(v));say('lq','');say('lm','')}
+function ask(k){if(k==1&&v>800||k==2&&v<150){say('lm',k==1?'ลดน้ำก่อน เพื่อไม่ให้ล้น':'เติมน้ำก่อนนะ');return}ans=v+[0,200,-150][k];say('lv','อ่านจากขีดสิ 👀');say('lm','');say('lq',['ขณะนี้มีน้ำกี่มิลลิลิตร','ถ้าเติมอีก 200 มล. จะมีกี่มิลลิลิตร','ถ้าเทออก 150 มล. จะเหลือกี่มิลลิลิตร'][k])}
+function labChk(){if(ans===null)return say('lm','เลือกคำถามก่อน');let x=$('#la').value;if(x!==''&&+x==ans){say('lm',`✅ ถูกต้อง ${n(ans)} มล.`);say('lv',F(v));ans=null;star()}else say('lm','ลองอ่านขีดอีกครั้ง')}
+/* คาดคะเน */
+const est=[['🥛 แก้วน้ำ',250],['🍼 ขวดน้ำ',500],['🧃 กล่องนม',200],['🫗 เหยือกน้ำ',1000],['🪣 ถังน้ำ (ความจุ)',10000],['🍹 ขวดน้ำผลไม้',350]];
+function guess(i){let g=+$('#e'+i).value;if(!g)return say('em'+i,'เลือกก่อนนะ');say('em'+i,(g==est[i][1]?'✅ ใกล้เคียง!':'ลองเทียบดู')+' ค่าตัวอย่างประมาณ '+F(est[i][1]));if(g==est[i][1])star()}
+/* แปลงหน่วย */
+function conv(){let x=$('#cx').value,a=$('#ca').value,b=$('#cb').value,u={1:'มล.',1000:'ลิตร'};if(!/^\d+$/.test(x))return say('cm','กรอกจำนวนเต็มตั้งแต่ 0');x=+x;let ml=x*a,t;
+if(a==b)t=`หน่วยเดียวกัน: ${n(x)} ${u[a]}`;else if(a==1000)t=`${n(x)} ลิตร = ${n(x)} × 1,000 = ${n(ml)} มล.`;else t=`${n(x)} ÷ 1,000 ได้ ${ml/1000|0} เหลือเศษ ${ml%1000} ดังนั้น ${n(x)} มล. = ${ml/1000|0} ลิตร ${ml%1000} มล.`;say('cm',t)}
+/* เปรียบเทียบ */
+const cmp=[[500,1000],[1000,1000],[2000,1500],[1500,2000],[3000,3000],[750,1000]],disp=[['500 มล.','1 ลิตร'],['1,000 มล.','1 ลิตร'],['2 ลิตร','1,500 มล.'],['1,500 มล.','2 ลิตร'],['3,000 มล.','3 ลิตร'],['750 มล.','1 ลิตร']];let c=0;
+function cShow(){let[a,b]=cmp[c];$('#cp').innerHTML=`<div>${cyl(a,3000,'',140)}<h3>${disp[c][0]}</h3></div><div class="big">?</div><div>${cyl(b,3000,'',140)}<h3>${disp[c][1]}</h3></div>`;say('pm','')}
+function sign(i){let[a,b]=cmp[c],r=a>b?0:a<b?1:2;if(i==r){say('pm',`✅ ${n(a)} มล. ${'><='[r]} ${n(b)} มล.`);star()}else say('pm','เปลี่ยนเป็นมิลลิลิตรก่อน แล้วลองใหม่')}
+/* คำนวณ */
+function calc(){let o=$('#op').value,x=$('#a').value,y=$('#b').value,ua=+$('#ua').value,ub=+$('#ub').value,md=o=='×'||o=='÷',out=$('#mm'),pic=$('#pic');pic.textContent='';
+if(!/^\d+$/.test(x)||!/^\d+$/.test(y))return out.textContent='กรอกจำนวนเต็มทั้งสองช่อง';let p=x*ua,q=md?+y:y*ub,r;
+if(o=='÷'&&!q)return out.textContent='หารด้วย 0 ไม่ได้';if(o=='-'&&q>p)return out.textContent='น้ำไม่พอให้ลบ ตัวตั้งต้องมากกว่าหรือเท่ากับ';
+r=o=='+'?p+q:o=='-'?p-q:o=='×'?p*q:Math.floor(p/q);let rem=o=='÷'?p%q:0;
+let h=[];if(ua>1)h.push(`${x} ลิตร = ${n(p)} มล.`);if(!md&&ub>1)h.push(`${y} ลิตร = ${n(q)} มล.`);h.push(`${n(p)} ${md?'มล.':'มล.'} ${o} ${n(q)}${md?'':' มล.'} = ${n(r)} มล.`+(rem?` เหลือเศษ ${rem} มล.`:''));h.push(`ตอบ ${F(r)}`+(rem?` เหลือ ${rem} มล.`:''));
+out.innerHTML=h.map((t,i)=>`ขั้นที่ ${i+1}: ${t}`).join('<br>');
+let parts=o=='÷'?Array(Math.min(q,10)).fill(r):o=='×'?Array(Math.min(q,10)).fill(p):[p,q,r],max=Math.max(1,...parts);
+pic.innerHTML=parts.map((z,i)=>`<div>${cyl(z,Math.ceil(max/100)*100,'',110)}<br>${!md&&i==2?'ผลลัพธ์ ':''}${F(z)}</div>`).join('')+(md&&q>10?'<p>(แสดงภาพ 10 ใบแรก)</p>':'')}
+/* โจทย์ [เรื่อง, ประโยค, วิธีทำและคำตอบ] */
+const word=[['แม่มีน้ำส้ม 500 มล. ซื้อเพิ่มอีก 300 มล. มีทั้งหมดกี่มิลลิลิตร','500 + 300 = □','500 + 300 = 800 ตอบ 800 มิลลิลิตร'],['ขวดมีน้ำ 1,000 มล. ดื่มไป 350 มล. เหลือกี่มิลลิลิตร','1,000 - 350 = □','1,000 - 350 = 650 ตอบ 650 มิลลิลิตร'],['น้ำส้มแก้วละ 250 มล. จำนวน 4 แก้ว รวมกี่มิลลิลิตร','250 × 4 = □','250 × 4 = 1,000 ตอบ 1,000 มิลลิลิตร หรือ 1 ลิตร'],['น้ำหวาน 1,200 มล. แบ่งใส่ 4 ขวดเท่า ๆ กัน ขวดละกี่มิลลิลิตร','1,200 ÷ 4 = □','1,200 ÷ 4 = 300 ตอบ 300 มิลลิลิตร'],['มีน้ำดื่ม 2 ลิตร ใช้ไป 750 มล. เหลือกี่มิลลิลิตร','2,000 - 750 = □','2 ลิตร = 2,000 มล., 2,000 - 750 = 1,250 ตอบ 1,250 มิลลิลิตร หรือ 1 ลิตร 250 มิลลิลิตร'],['ถังมีน้ำ 3 ลิตร เติมอีก 1 ลิตร 500 มล. มีน้ำกี่มิลลิลิตร','3,000 + 1,500 = □','3,000 + 1,500 = 4,500 ตอบ 4,500 มิลลิลิตร']];
+/* เกม */
+let goal,cap,now,level=1,gq;
+function shop(){goal=R([150,250,350,500,750]);cap=0;now=0;$('#g').innerHTML=`<h3>🧑 ลูกค้า: ขอน้ำส้ม ${goal} มล. ครับ</h3><div class="r">เลือกภาชนะ ${[200,500,1000].map(x=>`<button onclick="vessel(${x})">${x} มล.</button>`).join('')}</div><div id="gv"></div><div class="msg" id="gm"></div>`}
+function mission(){let c=R([['🥛 แก้ว',500],['🍼 ขวด',1000],['🫗 เหยือก',2000],['🪣 ถัง',10000]]);goal=c[1]/20*(1+Math.random()*19|0);$('#g').innerHTML=`<h3>${c[0]}: เติมน้ำให้ได้ ${F(goal)}</h3><div id="gv"></div><div class="msg" id="gm"></div>`;vessel(c[1])}
+function vessel(x){cap=x;now=0;let st=x/20;$('#gv').innerHTML=`<div class="r">${cyl(0,x,'gw')}<div><h3 id="gn">0 มล.</h3><input type="range" id="gs" min="0" max="${x}" step="${st}" value="0" oninput="pour(+this.value)"><br><button onclick="pour(now-${st})">➖ ${st}</button> <button onclick="pour(now+${st})">🫗 เท ${st}</button><br><br><button onclick="gChk()">ส่งคำตอบ</button></div></div>`;say('gm','')}
+function pour(x){now=Math.max(0,Math.min(cap,x));set('gw',now,cap);$('#gs').value=now;say('gn',F(now))}
+function gChk(){if(now==goal){say('gm','🎉 พอดีเลย! +1 ดาว');star();$('#gv').querySelectorAll('button,input').forEach(e=>e.disabled=true)}else say('gm',goal>cap?'ภาชนะเล็กไป เลือกใบใหม่':now<goal?'ยังน้อยไป เติมอีก':'มากไป เทออกหน่อย')}
+function solver(l){level=l;let a,b,o,t;
+if(l==1){o=R(['+','-']);a=100*(5+Math.random()*5|0);b=50*(1+Math.random()*8|0);t=o=='+'?`มีน้ำ ${a} มล. เติมอีก ${b} มล. มีทั้งหมดเท่าไร`:`มีน้ำ ${a} มล. ใช้ไป ${b} มล. เหลือเท่าไร`;gq=[o,o=='+'?a+b:a-b]}
+else if(l==2){o=R(['×','÷']);a=50*(2+Math.random()*6|0);b=2+Math.random()*4|0;t=o=='×'?`นมกล่องละ ${a} มล. จำนวน ${b} กล่อง รวมเท่าไร`:`น้ำ ${n(a*b)} มล. แบ่งใส่ ${b} แก้วเท่า ๆ กัน แก้วละเท่าไร`;gq=[o,o=='×'?a*b:a]}
+else{a=2+Math.random()*3|0;b=50*(3+Math.random()*16|0);o=R(['+','-']);t=`ถังมีน้ำ ${a} ลิตร ${o=='+'?'เติมอีก':'ตักออก'} ${b} มล. มีน้ำเท่าไร`;gq=[o,a*1000+(o=='+'?b:-b)]}
+$('#g').innerHTML=`<div class="r">${[1,2,3].map(i=>`<button class="${i==l?'on':''}" onclick="solver(${i})">ระดับ ${i}</button>`).join('')}</div><h3>${t}</h3><div class="r"><select id="so"><option value="">เลือกวิธี</option><option>+</option><option>-</option><option>×</option><option>÷</option></select><input id="sa" type="number" placeholder="คำตอบ"><select id="su"><option value="">หน่วย</option><option value="1">มล.</option><option value="1000">ลิตร</option></select><button onclick="sChk()">ตรวจ</button></div><div class="msg" id="gm"></div>`}
+function sChk(){let ok=$('#so').value==gq[0]&&Math.round($('#sa').value*$('#su').value)==gq[1];say('gm',ok?'✅ ถูกต้อง! +'+level+' ดาว':'ยังไม่ถูก ตรวจวิธี ตัวเลข และหน่วย');if(ok){stars+=level;stat();$('#gm').insertAdjacentHTML('beforeend',` <button onclick="solver(${level})">ข้อต่อไป</button>`)}}
+/* แบบทดสอบ [คำถาม,คำตอบ,ตัวเลือกอื่น,เฉลย,ระดับน้ำ] ตัวเลือกว่าง = เติมคำตอบ */
+const Q=[
+['เครื่องมือใดเหมาะตวงน้ำปริมาณน้อยมาก','ช้อนตวง','ถัง|เหยือก|กะละมัง','ช้อนตวงใช้กับปริมาณน้อย'],
+['อ่านค่ากระบอกตวง (ตอบเป็น มล.)','400','','ระดับน้ำตรงขีด 400',400],
+['อ่านค่ากระบอกตวง','750 มล.','700 มล.|800 มล.|650 มล.','ระดับน้ำอยู่กึ่งกลาง 700 กับ 800',750],
+['ควรอ่านค่ากระบอกตวงอย่างไร','วางบนพื้นราบ ตาอยู่ระดับผิวน้ำ','ถือเอียง|มองจากด้านบน|มองจากด้านล่าง','ช่วยให้อ่านได้ตรงสเกล'],
+['ความจุ หมายถึงอะไร','ปริมาณมากที่สุดที่ภาชนะบรรจุได้','น้ำที่ดื่มไป|น้ำหนักภาชนะ|ความสูงภาชนะ','ความจุคือค่าสูงสุดของภาชนะ'],
+['ขวดจุ 600 มล. มีน้ำ 200 มล. ปริมาตรน้ำคือ','200 มล.','600 มล.|400 มล.|800 มล.','ปริมาตรคือน้ำที่มีอยู่จริง'],
+['1 ลิตร เท่ากับกี่มิลลิลิตร','1000','','1 ลิตร = 1,000 มล.'],
+['แก้วดื่มน้ำ 1 ใบ จุประมาณเท่าใด','250 มล.','5 มล.|5 ลิตร|20 ลิตร','แก้วทั่วไปจุราว 250 มล.'],
+['ถังน้ำใบใหญ่จุประมาณเท่าใด','10 ลิตร','10 มล.|100 มล.|200 มล.','ถังมีขนาดใหญ่ จึงใช้หน่วยลิตร'],
+['3 ลิตร = กี่มิลลิลิตร','3000','','3 × 1,000 = 3,000'],
+['2,500 มล. เท่ากับ','2 ลิตร 500 มล.','25 ลิตร|2 ลิตร 50 มล.|5 ลิตร 200 มล.','2,000 มล. = 2 ลิตร เหลือ 500 มล.'],
+['ครึ่งลิตร = กี่มิลลิลิตร','500','','ครึ่งของ 1,000 คือ 500'],
+['3 ใน 4 ลิตร เท่ากับ','750 มล.','250 มล.|340 มล.|500 มล.','250 × 3 = 750'],
+['500 มล. ___ 1 ลิตร','<','>|=','1 ลิตร = 1,000 มล.'],
+['2 ลิตร ___ 1,500 มล.','>','<|=','2 ลิตร = 2,000 มล.'],
+['200 มล. + 300 มล. = กี่มิลลิลิตร','500','','200 + 300 = 500'],
+['2 ลิตร - 500 มล. = กี่มิลลิลิตร','1500','','2,000 - 500 = 1,500'],
+['นมกล่องละ 250 มล. 4 กล่อง รวม','1 ลิตร','500 มล.|254 มล.|4 ลิตร','250 × 4 = 1,000 มล.'],
+['น้ำ 900 มล. แบ่ง 3 ส่วนเท่ากัน ส่วนละกี่มิลลิลิตร','300','','900 ÷ 3 = 300'],
+['มีน้ำ 1 ลิตร ดื่ม 250 มล. 2 ครั้ง เหลือกี่มิลลิลิตร','500','','1,000 - 250 - 250 = 500']];
+function quiz(){M.innerHTML=card('📝 แบบทดสอบ 20 ข้อ',Q.map((q,i)=>{let h=`<p><b>${i+1}. ${q[0].replace('<','&lt;')}</b></p>`+(q[4]?cyl(q[4],1000,'',150)+'<br>':'');
+if(!q[2])h+=`<input type="number" id="q${i}">`;else{let o=[q[1],...q[2].split('|')].sort(()=>Math.random()-.5);h+=`<select id="q${i}"><option value="">เลือกคำตอบ</option>${o.map(x=>`<option value="${x.replace('<','&lt;')}">${x.replace('<','&lt;')}</option>`).join('')}</select>`}
+return h+`<div id="x${i}"></div><hr>`}).join('')+'<button onclick="grade()">ส่งคำตอบ</button> <button onclick="go(11)">ทำใหม่</button><div class="msg" id="qm"></div>')}
+function grade(){let s=0;Q.forEach((q,i)=>{let ok=$('#q'+i).value===q[1];s+=ok;$('#x'+i).textContent=(ok?'✅ ถูก':'❌ ผิด เฉลย: '+q[1])+' เพราะ '+q[3]});say('qm',`ได้ ${s}/20 คะแนน ถูก ${s} ข้อ ผิดหรือไม่ตอบ ${20-s} ข้อ `+(s>=16?'🏆 ยอดเยี่ยมมาก!':s>=10?'👍 เก่งแล้ว ฝึกอีกนิด':'💪 ลองทบทวนแล้วทำใหม่นะ'))}
+function home(){let shop=(x,c,i,t)=>`<g transform="translate(${x} 150)"><rect width="150" height="180" rx="12" fill="${c}"/><rect x="115" width="35" height="180" rx="10" fill="#0002"/><path d="M-10 35h170l-15-45H5z" fill="#fff"/><path d="M20-10h30l-5 45H10zM85-10h30l10 45H90z" fill="#ff5d73"/><rect x="20" y="60" width="110" height="55" rx="10" fill="#dff6ff"/><text x="75" y="100" font-size="40" text-anchor="middle">${i}</text><text x="75" y="145" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">${t}</text></g>`,
+jar=(x,c,s)=>`<g transform="translate(${x} 320) scale(${s})"><rect x="10" y="-12" width="30" height="16" rx="5" fill="#1769c2"/><rect width="50" height="80" rx="14" fill="#fffa" stroke="#1769c2" stroke-width="3"/><rect x="4" y="30" width="42" height="46" rx="10" fill="${c}"/><path d="M10 10v55" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+return `<div class="hero"><h1>การวัดปริมาตร</h1><p>มาสนุกกับการตวงและวัดปริมาตรกันเถอะ!</p><svg viewBox="0 0 600 420" preserveAspectRatio="xMidYMax meet"><defs><radialGradient id="sk" cx=".4" cy=".35"><stop stop-color="#ffe3c2"/><stop offset="1" stop-color="#f2ad7c"/></radialGradient></defs>
+<circle cx="480" cy="55" r="38" fill="#ffd23f"/><path d="M90 80a25 25 0 0 1 45-18 30 30 0 0 1 52 18zM330 45a20 20 0 0 1 36-12 24 24 0 0 1 42 12z" fill="#fff"/>
+<rect x="-1000" y="325" width="2600" height="600" fill="#5fbf4a"/>${shop(45,'#ff9f43','🍹','ร้านน้ำผลไม้')}${shop(405,'#7b6cf6','🔬','ห้องทดลอง')}
+<g transform="translate(300 190)"><path d="M-48 150l8-75q40-30 80 0l8 75z" fill="#fff" stroke="#1769c2" stroke-width="4"/><path d="M-12 62l12 30 12-30z" fill="#ff5d73"/><rect x="-32" y="148" width="24" height="35" rx="8" fill="#24508a"/><rect x="8" y="148" width="24" height="35" rx="8" fill="#24508a"/>
+<circle r="58" fill="url(#sk)"/><path d="M-60 0Q-65-75 0-68Q65-75 60 0Q35-45-60 0" fill="#4a2c20"/><g fill="#c9f1ff" stroke="#1769c2" stroke-width="5"><circle cx="-22" cy="2" r="17"/><circle cx="22" cy="2" r="17"/></g><circle cx="-22" cy="4" r="6"/><circle cx="22" cy="4" r="6"/><path d="M-20 28q20 22 40 0z" fill="#b5394c"/>
+<rect x="50" y="35" width="34" height="100" rx="8" fill="#fffc" stroke="#1769c2" stroke-width="4"/><rect x="54" y="80" width="26" height="51" rx="5" fill="#ff5fa2"/><path d="M52 55h15M52 70h10M52 85h15M52 100h10" stroke="#1769c2" stroke-width="2"/><circle cx="50" cy="105" r="13" fill="url(#sk)"/></g>
+${jar(150,'#ffa62b',1)}${jar(210,'#b56cff',.7)}${jar(395,'#38bdf8',1)}</svg>
+<div class="r"><button onclick="go(1)">🚀 เริ่มเรียนรู้</button><button onclick="go(9)">🧪 ห้องทดลอง</button><button onclick="go(10)">🎮 เกม</button><button onclick="go(11)">📝 แบบทดสอบ</button></div></div>`}
+const tip=t=>`<p class="tip">💡 ${t}</p>`,nx=i=>`<div class="r"><button class="on" onclick="go(${i})">บทต่อไป ▶</button></div>`;
+const box=[['🥛 แก้ว',250],['🍼 ขวด',600],['🫗 เหยือก',1000],['🪣 ถัง',10000]];let bx=0,ei=0,wi=0,ws=0;
+function one(i){bx=i;let[t,m]=box[i];$('#one').innerHTML=`<h3>${t}</h3>${cyl(m/2,m,'ow',200)}<br><input type="range" min="0" max="${m}" step="${m/20}" value="${m/2}" oninput="oneSet(+this.value)" aria-label="เติมน้ำ"><div class="g"><div>💧 ปริมาตรน้ำตอนนี้<h2 id="ov"></h2></div><div>🫙 ความจุ (เต็มที่)<h2>${F(m)}</h2></div></div>`;oneSet(m/2)}
+function oneSet(x){set('ow',x,box[bx][1]);say('ov',F(x))}
+function estShow(){let[t,a]=est[ei],o=a<1000?[5,a,5000]:a==1000?[10,a,20000]:[100,a,100000];$('#es').innerHTML=`<div class="big">${t.split(' ')[0]}</div><h3>${t.slice(t.indexOf(' ')+1)} น่าจะประมาณเท่าไร</h3><div class="r">${o.map(x=>`<button onclick="estPick(${x})">${F(x)}</button>`).join('')}</div><div class="msg" id="em"></div><button onclick="ei=(ei+1)%est.length;estShow()">ข้อต่อไป</button>`}
+function estPick(x){let ok=x==est[ei][1];say('em',ok?'✅ ใช่เลย! (เป็นค่าประมาณ)':x<est[ei][1]?'น้อยไป ลองใหม่':'มากไป ลองใหม่');if(ok)star()}
+const step=[['500 + 300 = □'],['1,000 - 350 = □'],['250 × 4 = □'],['1,200 ÷ 4 = □'],['2,000 - 750 = □'],['3,000 + 1,500 = □']];
+function wordShow(){let w=word[wi],t=['🔎 คิดก่อน: โจทย์บอกอะไร และถามอะไร','✏️ ประโยคสัญลักษณ์: '+w[1],'✅ วิธีทำ: '+w[2]];$('#wp').innerHTML=`<h3>ข้อ ${wi+1} จาก ${word.length}</h3><p style="font-size:23px">${w[0]}</p>${t.slice(0,ws+1).map(x=>`<p class="tip">${x}</p>`).join('')}<div class="r">${ws<2?'<button class="on" onclick="ws++;wordShow()">ดูขั้นต่อไป</button>':''}<button onclick="wi=(wi+1)%word.length;ws=0;wordShow()">โจทย์ข้อใหม่</button></div>`}
+const sel=(id,o)=>`<select id="${id}">${o}</select>`,un='<option value="1">มล.</option><option value="1000">ลิตร</option>';
+const P=[
+()=>add(home()),
+()=>{add(card('ปริมาตร กับ ความจุ ต่างกันอย่างไร',tip('ความจุ = ใส่ได้มากสุดเท่าไร<br>ปริมาตรน้ำ = ตอนนี้มีน้ำเท่าไร')+`<p>ลองเลือกภาชนะ แล้วเลื่อนแถบเติมน้ำ</p><div class="r">${btns(box.map(b=>b[0]),'one')}</div><div class="r" style="display:block" id="one"></div>`)+nx(2));one(0)},
+()=>{add(card('เลือกเครื่องตวง',`<div class="g">${[['🥄','ช้อนตวง','น้ำนิดเดียว'],['☕','ถ้วยตวง','ทำอาหาร'],['🧪','กระบอกตวง','วัดได้ละเอียด'],['🫗','เหยือกตวง','น้ำเยอะ']].map(t=>`<div><div class="big">${t[0]}</div><b>${t[1]}</b><br>${t[2]}</div>`).join('')}</div><h3 id="sq" style="margin-top:16px"></h3><div class="r">${btns(tools,'pick')}</div><div class="msg" id="sm"></div><button onclick="s=(s+1)%sit.length;sitShow()">ข้อต่อไป</button>`)+card('หน่วยที่ใช้วัด',tip('1 ลิตร = 1,000 มิลลิลิตร')+`<div class="r">${[250,500,750,1000].map(x=>`<div>${cyl(x,1000,'',140)}<br><b>${n(x)} มล.</b><br>${{250:'1 ใน 4 ลิตร',500:'ครึ่งลิตร',750:'3 ใน 4 ลิตร',1000:'1 ลิตร'}[x]}</div>`).join('')}</div>`)+nx(3));sitShow()},
+()=>add(card('อ่านค่าน้ำอย่างไร',`<div class="g"><div><div class="big">1️⃣</div>วางบนโต๊ะเรียบ</div><div><div class="big">2️⃣</div>ตาอยู่ระดับเดียวกับผิวน้ำ 👀</div><div><div class="big">3️⃣</div>อ่านขีดที่ตรงกับผิวน้ำ</div></div><div class="r">${cyl(600,1000,'',220)}<div class="tip">ผิวน้ำตรงขีด 600<br>อ่านว่า 600 มล.</div></div><div class="r"><button onclick="go(9)">🧪 ลองอ่านเองในห้องทดลอง</button></div>`)+nx(4)),
+()=>{add(card('เดาอย่างมีเหตุผล',tip('คาดคะเน = ประมาณก่อนวัดจริง')+'<div id="es" style="text-align:center"></div>')+nx(5));estShow()},
+()=>add(card('เปลี่ยนหน่วย',tip('1 ลิตร = 1,000 มล.<br>2 ลิตร = 2,000 มล.')+`<div class="r"><input id="cx" type="number" placeholder="ตัวเลข">${sel('ca','<option value="1000">ลิตร</option><option value="1">มล.</option>')} เป็น ${sel('cb',un)}<button onclick="conv()">แปลงหน่วย</button></div><div class="msg" id="cm"></div>`)+nx(6)),
+()=>{add(card('อันไหนมากกว่า',tip('ทำให้เป็น มล. เหมือนกันก่อน แล้วดูระดับน้ำ')+`<div class="r" id="cp"></div><div class="r">${btns(['&gt; มากกว่า','&lt; น้อยกว่า','= เท่ากับ'],'sign')}<button onclick="c=(c+1)%6;cShow()">ข้อต่อไป</button></div><div class="msg" id="pm"></div>`)+nx(7));cShow()},
+()=>add(card('บวก ลบ คูณ หาร',tip('หน่วยต้องเหมือนกันก่อนคำนวณ')+`<div class="r"><input id="a" type="number" aria-label="จำนวนแรก">${sel('ua',un)}${sel('op','<option>+</option><option>-</option><option>×</option><option>÷</option>')}<input id="b" type="number" aria-label="จำนวนที่สอง">${sel('ub',un)}<button onclick="calc()">คำนวณ</button></div><p>ถ้าคูณหรือหาร ช่องหลังคือจำนวนแก้วหรือขวด</p><div class="msg" id="mm"></div><div class="r" id="pic"></div>`)+nx(8)),
+()=>{add(card('โจทย์ปัญหา ทำทีละขั้น','<div id="wp"></div>'));wordShow()},
+()=>add(lab()),
+()=>add(card('เกมฝึกทักษะ','<div class="r"><button onclick="shop()">🍹 ร้านน้ำผลไม้</button><button onclick="mission()">🪣 เติมน้ำให้เต็ม</button><button onclick="solver(1)">🧠 นักแก้โจทย์</button></div><div id="g"></div>')),
+quiz];
+go(0);
+</script></body></html>
